@@ -1,0 +1,9 @@
+import type {AppData,EventItem,RSVPStatus,User} from './types';
+const KEY='together-calendar-v1';
+const colours=['#1a73e8','#7b61b9','#168a5b','#d75b73','#e07135','#00838f'];
+const day=(offset:number,h:number)=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+offset);d.setHours(h,0,0,0);return d.toISOString()};
+export const seed=():AppData=>{const users=['Jacob','Peter','Sam','Amol','Hayden','Arthur','Melissa'].map((name,i)=>({id:name.toLowerCase(),name,colour:colours[i]}));return{users,currentUserId:null,hiddenUserIds:[],events:[{id:'lake-day',title:'Lake Day',location:'Wannsee',description:'Weather looks good. Swim and food?',start:day(5,14),end:day(5,18),creatorId:'jacob',inviteeIds:users.map(u=>u.id),rsvps:[{userId:'jacob',status:'accepted'},{userId:'maya',status:'pending'},{userId:'sam',status:'accepted'},{userId:'molly',status:'accepted'},{userId:'alex',status:'pending'}],createdAt:new Date().toISOString()},{id:'drinks',title:'Drinks',location:'Neukölln',description:'A relaxed Friday catch-up.',start:day(4,20),end:day(4,23),creatorId:'maya',inviteeIds:['maya','jacob','sam','molly','alex'],rsvps:[{userId:'maya',status:'accepted'},{userId:'jacob',status:'pending'},{userId:'sam',status:'declined'},{userId:'molly',status:'pending'},{userId:'alex',status:'pending'}],createdAt:new Date().toISOString()}]}};
+export const load=():AppData=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')||seed()}catch{return seed()}};
+export const save=(data:AppData)=>localStorage.setItem(KEY,JSON.stringify(data));
+export const addUser=(data:AppData,name:string):User=>{const u={id:`${name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${Date.now().toString(36)}`,name,colour:colours[data.users.length%colours.length]};data.users.push(u);return u};
+export const respond=(event:EventItem,userId:string,status:RSVPStatus)=>{const r=event.rsvps.find(x=>x.userId===userId);if(r)r.status=status;else event.rsvps.push({userId,status})};
